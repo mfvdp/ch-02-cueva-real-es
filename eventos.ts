@@ -11,13 +11,13 @@ sprites.onOverlap(SpriteKind.Player, TIPO_CORAZON, function (jugador, objeto) {
 })
 sprites.onOverlap(SpriteKind.Projectile, SpriteKind.Enemy, function (bolaDeFuego, spriteEnemigo) {
     let porDetras: any;
-let llaveDelJefe: Sprite;
 enemigoTocado = buscarEnemigo(spriteEnemigo)
     // Sin efecto de fuego en el proyectil: cada efecto crea una fuente de partículas que dura 750 ms y dos copias de
     // imagen. Con el disparo triple rápido serían 15 por segundo. El golpe ya se nota bastante en el propio enemigo
     // (chispas y desvanecer).
     bolaDeFuego.destroy()
-    if (enemigoTocado == null) {
+    // Si el juego ya ha terminado, los disparos ya no cuentan.
+    if (enemigoTocado == null || !(juegoActivo)) {
         return
     }
     if (enemigoTocado.especie == 4) {
@@ -63,11 +63,11 @@ enemigoX = spriteEnemigo.x
                 epilogo.reproducir()
                 return
             }
-            llaveDelJefe = sprites.create(IMAGEN_LLAVE, TIPO_LLAVE)
-            // ¡No uses SpriteFlag.Ghost! Ghost incluye GhostThroughSprites: la llave no tendría solapes y no se podría
-            // coger. Todos los demás objetos también usan GhostThroughWalls (mira ponerObjeto en objetos.ts).
-            llaveDelJefe.setFlag(SpriteFlag.GhostThroughWalls, true)
-            llaveDelJefe.setPosition(enemigoX, enemigoY)
+            // soltarLlaveJefe (objetos.ts) pone la llave en la imagen siguiente. Aquí sería demasiado pronto: si la
+            // pausa se abriera justo ahora, la llave quedaría en la pantalla de pausa y desaparecería con ella.
+            botinX = enemigoX
+            botinY = enemigoY
+            botinPendiente = true
         } else {
             info.changeScoreBy(10)
             sonido.sonarEnemigoDesvanecido()
@@ -177,6 +177,10 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (jugador, sprite
 })
 
 info.onLifeZero(function () {
+    // Si ya ha empezado el final, el juego está ganado y así se queda.
+    if (!(juegoActivo)) {
+        return
+    }
     // Primero parar y luego mostrar el texto: mostrarDespedida espera hasta que se cierra el cuadro, y sin esta marca
     // los enemigos y el disparo seguirían funcionando mientras se muestra el cuadro.
     juegoActivo = false

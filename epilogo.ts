@@ -85,6 +85,11 @@ namespace epilogo {
         // Parar el juego y hacer sitio. moveSprite(0, 0) congela al héroe: si no, durante el epílogo aún podría caminar
         // sin verse hasta la escalera y construir un piso.
         juegoActivo = false
+        // Si la pausa está abierta justo ahora, primero hay que esperar: si no, el lienzo quedaría en la pantalla de
+        // pausa y desaparecería con ella.
+        while (catalogo.menuAbierto) {
+            pause(20)
+        }
         sonido.pararMusica()
         // La música de la victoria acompaña el epílogo hasta las tarjetas finales: re mayor, como resolución de la
         // historia en re menor.
@@ -94,15 +99,18 @@ namespace epilogo {
             capaOscura.destroy()
             capaOscura = null
         }
-        // También se suelta la referencia a la imagen: el sprite ya no existe, pero imagenOscuridad seguiría reteniendo
-        // la imagen de la oscuridad en la memoria.
+        // La imagen de la oscuridad mide lo mismo que el lienzo. Se vuelve a usar, y así no hace falta otro trozo
+        // grande de memoria libre al final de un viaje largo.
+        lienzoPantalla = imagenOscuridad
         imagenOscuridad = null
         limpiarPiso()
         aPulsada = false
         saltoPedido = false
         bloqueoHastaMs = game.runtime() + 1000
         // La pantalla: un sprite del marcador por encima de todo.
-        lienzoPantalla = image.create(160, 120)
+        if (lienzoPantalla == null) {
+            lienzoPantalla = image.create(160, 120)
+        }
         let spritePantalla = sprites.create(lienzoPantalla, TIPO_MARCADOR)
         spritePantalla.setFlag(SpriteFlag.Ghost, true)
         spritePantalla.setFlag(SpriteFlag.RelativeToCamera, true)
@@ -295,8 +303,12 @@ namespace epilogo {
             cine.dibujarMarco(0, 0, 8 + fotograma * 17)
             pause(70)
         }
-        // Recoger, guardar el récord y mostrar la pantalla de la victoria.
+        // Recoger, guardar el récord y mostrar la pantalla de la victoria. Aquí también hay que esperar a que se cierre
+        // la pausa: si no, cerraría la pantalla de la victoria en vez de cerrarse ella.
         sonido.pararMusica()
+        while (catalogo.menuAbierto) {
+            pause(20)
+        }
         spritePantalla.destroy()
         lienzoPantalla = null
         info.saveHighScore()

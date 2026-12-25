@@ -42,6 +42,12 @@ namespace catalogo {
         while (controller.A.isPressed() || controller.B.isPressed() || controller.menu.isPressed()) pause(20)
         pantallaMenu.destroy()
         game.popScene()
+        // Si abres la pausa con el mapa a la vista, sueltas B allí dentro. El juego no se entera, así que el mapa
+        // se cierra aquí.
+        if (spriteMapa != null) {
+            spriteMapa.destroy()
+            spriteMapa = null
+        }
         menuAbierto = false
     }
     export function instalarMenus(): void {

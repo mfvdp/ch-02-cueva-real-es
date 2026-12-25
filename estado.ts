@@ -5,6 +5,10 @@
 let piso = 1
 let cantidadLlaves = 0
 let jefeActivo = false
+// El jefe vencido deja caer su llave: si todavía hay que poner una y dónde estaba el jefe por última vez.
+let botinPendiente = false
+let botinX = 0
+let botinY = 0
 let juegoActivo = true
 // Bloqueo del aviso en la escalera: el manejador del mosaico se activa en cada fotograma mientras el héroe está encima.
 // Esta hora (en ms) dice hasta cuándo no se repite el aviso.

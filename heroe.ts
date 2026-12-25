@@ -35,7 +35,9 @@ function ponerImagenHeroe() {
 }
 
 function recibirGolpe (cantidad: number) {
-    if (game.runtime() < proteccionHastaMs) {
+    // En el final, el héroe quizá siga encima de unos pinchos. Ya no le puede pasar nada, porque si no perdería
+    // después de ganar.
+    if (!(juegoActivo) || game.runtime() < proteccionHastaMs) {
         return
     }
     proteccionHastaMs = game.runtime() + PROTECCION_MS

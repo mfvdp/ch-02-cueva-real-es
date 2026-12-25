@@ -72,6 +72,9 @@ game.onUpdate(function () {
     if (controller.A.isPressed()) {
         dispararConA()
     }
+    if (botinPendiente) {
+        soltarLlaveJefe()
+    }
     if (nubecitas.length > 0) {
         avanzarNubecitas()
     }

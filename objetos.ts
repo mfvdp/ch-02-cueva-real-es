@@ -21,6 +21,38 @@ if (clase == 1) {
     tiles.placeOnTile(objeto, tiles.getTileLocation(columna, fila))
 }
 
+// Pone la llave que deja caer el jefe vencido. El jefe es grande y, después de un choque, a veces queda medio metido en
+// la pared. Allí nadie podría coger la llave y no se podría seguir. Por eso la llave pasa a la casilla de suelo
+// libre más cercana.
+function soltarLlaveJefe () {
+    botinPendiente = false
+    let llave = sprites.create(IMAGEN_LLAVE, TIPO_LLAVE)
+    // ¡No uses SpriteFlag.Ghost! Ghost incluye GhostThroughSprites: la llave no tendría solapes y no se podría coger.
+    // Todos los demás objetos también usan GhostThroughWalls (mira ponerObjeto).
+    llave.setFlag(SpriteFlag.GhostThroughWalls, true)
+    llave.setPosition(botinX, botinY)
+    let columna = Math.idiv(botinX, 16)
+    let fila = Math.idiv(botinY, 16)
+    if (esSuelo(columna, fila)) {
+        return
+    }
+    let mejorX = salaX[0]
+    let mejorY = salaY[0]
+    let mejorDistancia = CUADRICULA_ANCHO + CUADRICULA_ALTO
+    let distancia = 0
+    for (let filaMapa = 0; filaMapa < CUADRICULA_ALTO; filaMapa++) {
+        for (let columnaMapa = 0; columnaMapa < CUADRICULA_ANCHO; columnaMapa++) {
+            distancia = valorAbsoluto(columnaMapa - columna) + valorAbsoluto(filaMapa - fila)
+            if (cuadricula[filaMapa * CUADRICULA_ANCHO + columnaMapa] == 1 && distancia < mejorDistancia) {
+                mejorX = columnaMapa
+                mejorY = filaMapa
+                mejorDistancia = distancia
+            }
+        }
+    }
+    tiles.placeOnTile(llave, tiles.getTileLocation(mejorX, mejorY))
+}
+
 function ponerDecorado () {
     let x5: number;
 let y5: number;
